@@ -1,5 +1,6 @@
-pref-title = Addon Template Example
-pref-enable =
-    .label = Enable
-pref-input = Input
+pref-title = ZoteroAI Settings
+pref-provider = Provider
+pref-endpoint = Endpoint
+pref-apiKey = API Key
+pref-model = Model
 pref-help = { $name } Build { $version } { $time }

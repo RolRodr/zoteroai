@@ -7,7 +7,6 @@ class Addon {
   public data: {
     alive: boolean;
     config: typeof config;
-    // Env type, see build.js
     env: "development" | "production";
     initialized?: boolean;
     ztoolkit: ZToolkit;
@@ -20,10 +19,12 @@ class Addon {
       rows: Array<{ [dataKey: string]: string }>;
     };
     dialog?: DialogHelper;
+    chat?: {
+      panelOpen: boolean;
+      conversations: Map<string, any>;
+    };
   };
-  // Lifecycle hooks
   public hooks: typeof hooks;
-  // APIs
   public api: object;
 
   constructor() {
@@ -33,6 +34,10 @@ class Addon {
       env: __env__,
       initialized: false,
       ztoolkit: createZToolkit(),
+      chat: {
+        panelOpen: false,
+        conversations: new Map(),
+      },
     };
     this.hooks = hooks;
     this.api = {};

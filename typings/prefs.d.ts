@@ -7,8 +7,13 @@
 declare namespace _ZoteroTypes {
   interface Prefs {
     PluginPrefsMap: {
-      "enable": boolean;
-      "input": string;
+      "provider": string;
+      "endpoint": string;
+      "apiKey": string;
+      "model": string;
+      "maxTokens": number;
+      "temperature": number;
+      "systemPrompt": string;
     };
   }
 }

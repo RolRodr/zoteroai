@@ -1,3 +1,579 @@
-.makeItRed {
-  background-color: tomato;
+/* ZoteroAI Chat Panel Styles */
+#zoteroai-panel {
+  display: flex !important;
+  flex-direction: column;
+  width: 400px;
+  min-width: 300px;
+  max-width: 600px;
+  height: 100%;
+  background-color: var(--material-background);
+  border-left: 1px solid var(--material-border);
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
 }
+
+#zoteroai-panel[hidden] {
+  display: none !important;
+}
+
+#zoteroai-panel:not([hidden]) {
+  display: flex !important;
+}
+
+/* Ensure all XUL box elements within panel display correctly */
+#zoteroai-panel vbox {
+  display: flex !important;
+  flex-direction: column;
+}
+
+#zoteroai-panel hbox {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+}
+
+#zoteroai-splitter {
+  border-left: 1px solid var(--material-border);
+  min-width: 5px;
+  background-color: var(--material-background);
+  cursor: col-resize;
+}
+
+#zoteroai-header {
+  padding: 10px 12px;
+  background: var(--material-background);
+  border-bottom: 1px solid var(--material-border);
+  display: flex;
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+#zoteroai-header > vbox {
+  display: flex !important;
+  flex-direction: column;
+  width: 100%;
+}
+
+.zoteroai-title-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
+}
+
+.zoteroai-title {
+  font-weight: 600;
+  font-size: 14px;
+  flex: 1;
+  color: var(--fill-primary);
+}
+
+#zoteroai-attach-bar {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  padding: 8px;
+  gap: 6px;
+  background-color: var(--material-background10);
+  border-bottom: 1px solid var(--material-border);
+  min-height: 0;
+}
+
+#zoteroai-attach-bar:empty {
+  display: none;
+}
+
+.zoteroai-attach-chip {
+  display: flex;
+  align-items: center;
+  background-color: var(--material-background20);
+  border: 1px solid var(--material-border);
+  border-radius: 3px;
+  padding: 4px 8px;
+  font-size: 11px;
+  gap: 6px;
+  transition: background-color 0.15s;
+  color: var(--fill-primary);
+}
+
+.zoteroai-attach-chip:hover {
+  background-color: var(--material-background30);
+}
+
+.zoteroai-chip-remove {
+  list-style-image: url("chrome://zotero/skin/cross.png");
+  padding: 0;
+  margin: 0;
+  min-width: 14px;
+  min-height: 14px;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.15s;
+}
+
+.zoteroai-chip-remove:hover {
+  opacity: 1;
+}
+
+#zoteroai-messages {
+  flex: 1 1 auto;
+  padding: 20px 16px;
+  overflow-y: auto;
+  display: flex !important;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  background-color: var(--material-background);
+}
+
+#zoteroai-messages:empty::before {
+  content: 'Start a conversation by typing a message below';
+  color: var(--fill-secondary);
+  text-align: center;
+  font-style: italic;
+  font-size: 13px;
+  padding: 40px 20px;
+  display: block;
+}
+
+.zoteroai-msg {
+  max-width: 80%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  line-height: 1.5;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  font-size: 13px;
+}
+
+.zoteroai-msg-user {
+  background-color: #0a84ff;
+  color: white;
+  align-self: flex-end;
+  border-bottom-right-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.zoteroai-msg-assistant {
+  background-color: var(--material-background20);
+  color: var(--fill-primary);
+  align-self: flex-start;
+  border-bottom-left-radius: 2px;
+  border: 1px solid var(--material-border);
+}
+
+.zoteroai-msg-error {
+  background-color: #fff5f5;
+  color: #c53030;
+  align-self: center;
+  border: 1px solid #fc8181;
+  border-radius: 6px;
+  max-width: 90%;
+  font-size: 12px;
+  padding: 8px 12px;
+}
+
+/* Loading indicator removed */
+
+#zoteroai-input-area {
+  padding: 10px 12px;
+  background-color: var(--material-background);
+  border-top: 1px solid var(--material-border);
+  display: flex !important;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 100%;
+  border: 1px solid var(--material-border);
+  border-radius: 24px;
+  margin: 12px;
+  box-sizing: border-box;
+}
+
+#zoteroai-input-box {
+  display: flex !important;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 4px;
+  transition: all 0.2s ease;
+}
+
+#zoteroai-input-box:hover {
+  background-color: var(--material-background30);
+}
+
+#zoteroai-input-box:focus-within {
+  background-color: var(--material-background30);
+  border-color: var(--fill-secondary);
+}
+
+#zoteroai-textarea {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 40px;
+  max-height: 200px;
+  resize: none;
+  border: none;
+  padding: 8px 2px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  background-color: transparent;
+  color: var(--fill-primary);
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+#zoteroai-textarea::placeholder {
+  color: var(--fill-secondary);
+  opacity: 0.6;
+}
+
+#zoteroai-textarea:focus {
+  outline: none;
+}
+
+#zoteroai-attach-btn {
+  margin: 0;
+  padding: 0;
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--fill-primary);
+  cursor: pointer;
+  transition: all 0.15s;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#zoteroai-attach-btn:hover {
+  background-color: var(--material-background40);
+  border-color: var(--material-border);
+}
+
+#zoteroai-attach-btn:active {
+  background-color: var(--material-background50);
+  transform: scale(0.95);
+}
+
+#zoteroai-send-btn {
+  margin: 0;
+  padding: 0;
+  width: 36px;
+  height: 36px;
+  background-color: var(--fill-primary);
+  color: var(--material-background);
+  border: 1px solid var(--fill-primary);
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 17px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#zoteroai-send-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+#zoteroai-send-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+#zoteroai-send-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.zoteroai-new-btn,
+.zoteroai-history-btn,
+.zoteroai-close-btn {
+  min-width: 24px;
+  min-height: 24px;
+  margin: 0 0 0 4px;
+  padding: 6px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  border-radius: 4px;
+  opacity: 0.7;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.zoteroai-history-btn {
+  list-style-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23666" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/><circle cx="12" cy="12" r="1"/></svg>');
+}
+
+.zoteroai-new-btn {
+  list-style-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%230a84ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>');
+}
+
+.zoteroai-close-btn {
+  list-style-image: url("chrome://zotero/skin/cross.png");
+}
+
+.zoteroai-new-btn:hover,
+.zoteroai-history-btn:hover,
+.zoteroai-close-btn:hover {
+  opacity: 1;
+  background-color: var(--material-background20);
+  border-color: var(--material-border);
+  transform: scale(1.05);
+}
+
+/* Tool execution styling */
+.zoteroai-msg-tool {
+  background-color: var(--material-background10);
+  border: 1px solid var(--material-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--fill-secondary);
+  margin: 4px 0;
+}
+
+.zoteroai-msg-tool summary {
+  cursor: pointer;
+  font-weight: 500;
+  outline: none;
+  user-select: none;
+  padding: 2px 0;
+}
+
+.zoteroai-msg-tool summary:hover {
+  color: var(--fill-primary);
+}
+
+.zoteroai-msg-tool pre {
+  margin: 6px 0 2px 0;
+  padding: 8px;
+  background-color: var(--material-background);
+  border: 1px solid var(--material-border);
+  border-radius: 4px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 11px;
+  font-family: ui-monospace, "SF Mono", Monaco, "Cascadia Mono", Consolas, monospace;
+}
+
+.zoteroai-tool-result {
+  margin: 6px 0 2px 0;
+  padding: 8px;
+  background-color: var(--material-background);
+  color: var(--fill-primary);
+  border-left: 3px solid #0a84ff;
+  border-radius: 3px;
+  font-size: 11px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 200px;
+  overflow-y: auto;
+  font-family: ui-monospace, "SF Mono", Monaco, "Cascadia Mono", Consolas, monospace;
+}
+
+/* Streaming Blinking Cursor */
+.zoteroai-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background-color: currentColor;
+  margin-left: 1px;
+  animation: zoteroai-blink 1s step-end infinite;
+  vertical-align: baseline;
+}
+
+@keyframes zoteroai-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Markdown styling within messages */
+.zoteroai-msg code {
+  background-color: rgba(0, 0, 0, 0.06);
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-family: ui-monospace, "SF Mono", Monaco, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.zoteroai-msg-user code {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.zoteroai-msg pre {
+  margin: 8px 0;
+  padding: 10px;
+  background-color: #1e1e1e;
+  color: #d4d4d4;
+  border-radius: 4px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+
+.zoteroai-msg pre code {
+  background-color: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+.zoteroai-msg a {
+  color: #0a84ff;
+  text-decoration: none;
+}
+
+.zoteroai-msg a:hover {
+  text-decoration: underline;
+}
+
+.zoteroai-msg-user a {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: underline;
+}
+
+.zoteroai-msg strong {
+  font-weight: 600;
+}
+
+.zoteroai-msg em {
+  font-style: italic;
+}
+
+/* Rich text elements */
+.zoteroai-msg h1,
+.zoteroai-msg h2,
+.zoteroai-msg h3,
+.zoteroai-msg h4,
+.zoteroai-msg h5,
+.zoteroai-msg h6 {
+  margin: 12px 0 8px 0;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.zoteroai-msg h1 {
+  font-size: 1.6em;
+}
+
+.zoteroai-msg h2 {
+  font-size: 1.4em;
+}
+
+.zoteroai-msg h3 {
+  font-size: 1.2em;
+}
+
+.zoteroai-msg h4 {
+  font-size: 1.1em;
+}
+
+.zoteroai-msg h5,
+.zoteroai-msg h6 {
+  font-size: 1em;
+}
+
+.zoteroai-msg p {
+  margin: 8px 0;
+}
+
+.zoteroai-msg p:first-child {
+  margin-top: 0;
+}
+
+.zoteroai-msg p:last-child {
+  margin-bottom: 0;
+}
+
+.zoteroai-msg ul,
+.zoteroai-msg ol {
+  margin: 8px 0;
+  padding-left: 24px;
+}
+
+.zoteroai-msg li {
+  margin: 4px 0;
+}
+
+.zoteroai-msg ul ul,
+.zoteroai-msg ol ol,
+.zoteroai-msg ul ol,
+.zoteroai-msg ol ul {
+  margin: 2px 0;
+}
+
+.zoteroai-msg blockquote {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--material-border);
+  background-color: var(--material-background10);
+  border-radius: 3px;
+}
+
+.zoteroai-msg-user blockquote {
+  border-left-color: rgba(255, 255, 255, 0.3);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.zoteroai-msg hr {
+  margin: 12px 0;
+  border: none;
+  border-top: 1px solid var(--material-border);
+}
+
+.zoteroai-msg table {
+  border-collapse: collapse;
+  margin: 10px 0;
+  width: 100%;
+}
+
+.zoteroai-msg th,
+.zoteroai-msg td {
+  border: 1px solid var(--material-border);
+  padding: 6px 10px;
+  text-align: left;
+}
+
+.zoteroai-msg th {
+  background-color: var(--material-background10);
+  font-weight: 600;
+}
+
+.zoteroai-msg-user th {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.zoteroai-msg img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  margin: 8px 0;
+}
+

@@ -26,10 +26,12 @@
     "lint:check": "prettier --check . && eslint .",
     "lint:fix": "prettier --write . && eslint . --fix",
     "release": "zotero-plugin release",
+    "package": "npm run build && cp .scaffold/build/*.xpi ./",
     "test": "zotero-plugin test",
     "update-deps": "npm update --save"
   },
   "dependencies": {
+    "marked": "^17.0.4",
     "zotero-plugin-toolkit": "^5.1.0-beta.13"
   },
   "devDependencies": {

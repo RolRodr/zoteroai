@@ -1,131 +1,102 @@
 import { config } from "../../package.json";
 import { getString } from "../utils/locale";
+import { createProvider } from "./llm/providerFactory";
 
 export async function registerPrefsScripts(_window: Window) {
-  // This function is called when the prefs window is opened
-  // See addon/content/preferences.xhtml onpaneload
   if (!addon.data.prefs) {
     addon.data.prefs = {
       window: _window,
-      columns: [
-        {
-          dataKey: "title",
-          label: getString("prefs-table-title"),
-          fixedWidth: true,
-          width: 100,
-        },
-        {
-          dataKey: "detail",
-          label: getString("prefs-table-detail"),
-        },
-      ],
-      rows: [
-        {
-          title: "Orange",
-          detail: "It's juicy",
-        },
-        {
-          title: "Banana",
-          detail: "It's sweet",
-        },
-        {
-          title: "Apple",
-          detail: "I mean the fruit APPLE",
-        },
-      ],
+      columns: [],
+      rows: [],
     };
   } else {
     addon.data.prefs.window = _window;
   }
-  updatePrefsUI();
+
   bindPrefEvents();
 }
 
-async function updatePrefsUI() {
-  // You can initialize some UI elements on prefs window
-  // with addon.data.prefs.window.document
-  // Or bind some events to the elements
-  const renderLock = ztoolkit.getGlobal("Zotero").Promise.defer();
-  if (addon.data.prefs?.window == undefined) return;
-  const tableHelper = new ztoolkit.VirtualizedTable(addon.data.prefs?.window)
-    .setContainerId(`${config.addonRef}-table-container`)
-    .setProp({
-      id: `${config.addonRef}-prefs-table`,
-      // Do not use setLocale, as it modifies the Zotero.Intl.strings
-      // Set locales directly to columns
-      columns: addon.data.prefs?.columns,
-      showHeader: true,
-      multiSelect: true,
-      staticColumns: true,
-      disableFontSizeScaling: true,
-    })
-    .setProp("getRowCount", () => addon.data.prefs?.rows.length || 0)
-    .setProp(
-      "getRowData",
-      (index) =>
-        addon.data.prefs?.rows[index] || {
-          title: "no data",
-          detail: "no data",
-        },
-    )
-    // Show a progress window when selection changes
-    .setProp("onSelectionChange", (selection) => {
-      new ztoolkit.ProgressWindow(config.addonName)
-        .createLine({
-          text: `Selected line: ${addon.data.prefs?.rows
-            .filter((v, i) => selection.isSelected(i))
-            .map((row) => row.title)
-            .join(",")}`,
-          progress: 100,
-        })
-        .show();
-    })
-    // When pressing delete, delete selected line and refresh table.
-    // Returning false to prevent default event.
-    .setProp("onKeyDown", (event: KeyboardEvent) => {
-      if (event.key == "Delete" || (Zotero.isMac && event.key == "Backspace")) {
-        addon.data.prefs!.rows =
-          addon.data.prefs?.rows.filter(
-            (v, i) => !tableHelper.treeInstance.selection.isSelected(i),
-          ) || [];
-        tableHelper.render();
-        return false;
-      }
-      return true;
-    })
-    // For find-as-you-type
-    .setProp(
-      "getRowString",
-      (index) => addon.data.prefs?.rows[index].title || "",
-    )
-    // Render the table.
-    .render(-1, () => {
-      renderLock.resolve();
-    });
-  await renderLock.promise;
-  ztoolkit.log("Preference table rendered!");
-}
-
 function bindPrefEvents() {
-  addon.data
-    .prefs!.window.document?.querySelector(
-      `#zotero-prefpane-${config.addonRef}-enable`,
-    )
-    ?.addEventListener("command", (e: Event) => {
-      ztoolkit.log(e);
-      addon.data.prefs!.window.alert(
-        `Successfully changed to ${(e.target as XUL.Checkbox).checked}!`,
-      );
-    });
+  const window_ = addon.data.prefs!.window;
+  const providerSelect = window_.document?.querySelector(
+    `#zotero-prefpane-${config.addonRef}-provider`,
+  ) as any;
+  const endpointInput = window_.document?.querySelector(
+    `#zotero-prefpane-${config.addonRef}-endpoint`,
+  ) as HTMLInputElement;
+  const apiKeyInput = window_.document?.querySelector(
+    `#zotero-prefpane-${config.addonRef}-apiKey`,
+  ) as HTMLInputElement;
+  const modelInput = window_.document?.querySelector(
+    `#zotero-prefpane-${config.addonRef}-model`,
+  ) as HTMLInputElement;
 
-  addon.data
-    .prefs!.window.document?.querySelector(
-      `#zotero-prefpane-${config.addonRef}-input`,
-    )
-    ?.addEventListener("change", (e: Event) => {
-      ztoolkit.log(e);
-      addon.data.prefs!.window.alert(
-        `Successfully changed to ${(e.target as HTMLInputElement).value}!`,
-      );
+  if (providerSelect) {
+    providerSelect.addEventListener("command", (e: Event) => {
+      const provider = (e.target as any).value;
+      if (provider === "openai") {
+        if (!endpointInput.value)
+          endpointInput.value = "https://api.openai.com";
+        if (!modelInput.value) modelInput.value = "gpt-4o";
+      } else if (provider === "anthropic") {
+        if (!endpointInput.value)
+          endpointInput.value = "https://api.anthropic.com";
+        if (!modelInput.value) modelInput.value = "claude-3-opus-20240229";
+      } else if (provider === "gemini") {
+        if (!endpointInput.value)
+          endpointInput.value = "https://generativelanguage.googleapis.com";
+        if (!modelInput.value) modelInput.value = "gemini-1.5-pro-latest";
+      }
     });
+  }
+
+  const testBtn = window_.document?.querySelector(
+    `#zotero-prefpane-${config.addonRef}-testConnection`,
+  );
+  const testResult = window_.document?.querySelector(
+    `#zotero-prefpane-${config.addonRef}-testResult`,
+  ) as HTMLElement;
+
+  if (testBtn) {
+    testBtn.addEventListener("command", async () => {
+      // Retrieve values directly from the UI fields, as they may not be saved yet
+      // when the user is still interacting with the preference pane or before a field loses focus.
+      const providerStr = (providerSelect?.value ||
+        window_.Zotero.Prefs.get(`${config.prefsPrefix}.provider`) ||
+        "openai") as any;
+      const endpointStr = (endpointInput?.value ||
+        window_.Zotero.Prefs.get(`${config.prefsPrefix}.endpoint`) ||
+        "https://api.openai.com") as string;
+      const apiKeyStr = (apiKeyInput?.value ||
+        window_.Zotero.Prefs.get(`${config.prefsPrefix}.apiKey`) ||
+        "") as string;
+      const modelStr = (modelInput?.value ||
+        window_.Zotero.Prefs.get(`${config.prefsPrefix}.model`) ||
+        "gpt-4o") as string;
+
+      if (testResult) {
+        testResult.textContent = "Testing...";
+        testResult.style.color = "unset";
+      }
+
+      try {
+        const provider = createProvider(
+          providerStr,
+          endpointStr,
+          apiKeyStr,
+          modelStr,
+        );
+        await provider.validateConnection();
+        if (testResult) {
+          testResult.textContent = "Connection Successful!";
+          testResult.style.color = "green";
+        }
+      } catch (e: any) {
+        if (testResult) {
+          testResult.textContent = "Error: " + e.message;
+          testResult.style.color = "red";
+        }
+      }
+    });
+  }
 }
